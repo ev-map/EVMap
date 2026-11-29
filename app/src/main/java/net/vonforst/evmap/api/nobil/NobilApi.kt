@@ -44,6 +44,7 @@ import retrofit2.http.POST
 import retrofit2.http.Query
 import java.io.IOException
 import java.time.Duration
+import java.util.concurrent.TimeUnit
 
 private const val maxResults = 2000
 
@@ -86,14 +87,17 @@ interface NobilApi {
             baseurl: String,
             context: Context?
         ): NobilApi {
-            val client = OkHttpClient.Builder().apply {
-                if (BuildConfig.DEBUG) {
-                    addDebugInterceptors()
+            val client = OkHttpClient.Builder()
+                .readTimeout(60, TimeUnit.SECONDS)
+                .apply {
+                    if (BuildConfig.DEBUG) {
+                        addDebugInterceptors()
+                    }
+                    if (context != null) {
+                        cache(Cache(context.cacheDir, cacheSize))
+                    }
                 }
-                if (context != null) {
-                    cache(Cache(context.cacheDir, cacheSize))
-                }
-            }.build()
+                .build()
 
             val retrofit = Retrofit.Builder()
                 .baseUrl(baseurl)

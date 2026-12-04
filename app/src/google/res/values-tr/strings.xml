@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donations_info" formatted="false">EVMap\'i faydalı buluyor musunuz? Geliştiriciye bağış göndererek geliştirilmesini destekleyin.\n\nGoogle her bağıştan %15 kesinti alır.</string>
+    <string name="data_sources_hint">Ayarlardan harita verileri için Google Haritalar ile OpenStreetMap arasında da geçiş yapabilirsiniz.</string>
+</resources>

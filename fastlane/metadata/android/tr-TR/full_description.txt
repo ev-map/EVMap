@@ -1,0 +1,17 @@
+EVMap ile Android telefonunuzdan elektrikli araç şarj istasyonlarını rahatça bulabilirsiniz. Dünya genelindeki şarj noktaları hakkında bilgi içeren, topluluk tarafından yürütülen GoingElectric.de, Open Charge Map, OpenStreetMap ve NOBIL veritabanlarına mobil erişim sağlar. Avrupa'daki birçok şarj noktası için gerçek zamanlı durum bilgilerini görebilirsiniz.
+
+Özellikler:
+- Material Design
+- Topluluk tarafından yönetilen GoingElectric.de ve Open Charge Map dizinlerindeki tüm şarj istasyonlarını gösterir
+- Gerçek zamanlı kullanılabilirlik bilgisi (yalnızca Avrupa'da)
+- OpenStreetMap harita verileri
+- Yer arama
+- Kayıtlı filtre profilleri dahil gelişmiş filtreleme seçenekleri
+- Kullanılabilirlik bilgisiyle birlikte favoriler listesi
+- Reklamsız, tamamen açık kaynak
+
+EVMap açık kaynaklı bir projedir ve https://github.com/ev-map/EVMap adresinde bulunabilir.
+
+Bu uygulama GoingElectric.de, Open Charge Map, OpenStreetMap veya NOBIL'in resmi bir ürünü değildir, yalnızca onların herkese açık API'lerini kullanır.
+
+Gerekli izinlerin açıklamalı listesine buradan ulaşabilirsiniz: https://ev-map.app/faq/#permissions

@@ -1,4 +1,4 @@
-Con EVMap è possibile trovare comodamente le colonnine di ricarica per veicoli elettrici utilizzando il proprio telefono Android. Fornisce l'accesso mobile alle banche dati della comunità di GoingElectric.de e Open Charge Map, che contengono informazioni sui punti di ricarica in tutto il mondo. Per molti punti di ricarica in Europa, è possibile visualizzare informazioni sullo stato in tempo reale.
+Con EVMap è possibile trovare comodamente le colonnine di ricarica per veicoli elettrici utilizzando il proprio telefono Android. Fornisce l'accesso mobile alle banche dati della comunità di GoingElectric.de, Open Charge Map, OpenStreetMap e NOBIL, che contengono informazioni sui punti di ricarica in tutto il mondo. Per molti punti di ricarica in Europa, è possibile visualizzare informazioni sullo stato in tempo reale.
 
 Caratteristiche:
 - Material Design
@@ -13,6 +13,6 @@ Caratteristiche:
 
 EVMap è un progetto open source e si trova all'indirizzo https://github.com/ev-map/EVMap.
 
-Questa applicazione non è un prodotto ufficiale di GoingElectric.de o Open Charge Map, ma utilizza solo le loro API pubbliche.
+Questa applicazione non è un prodotto ufficiale di GoingElectric.de, Open Charge Map, OpenStreetMap, e NOBIL, ma utilizza solo le loro API pubbliche.
 
 Un elenco dei permessi necessari con le relative spiegazioni è disponibile qui: https://ev-map.app/faq/#permissions

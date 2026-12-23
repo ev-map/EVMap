@@ -4,12 +4,14 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.URLSpan
 import android.view.View
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.text.getSpans
 import net.vonforst.evmap.MapsActivity
 
 class CustomUrlSpan(url: String): URLSpan(url) {
     override fun onClick(widget: View) {
-        (widget.context as? MapsActivity)?.let {
+        val context = widget.context.let { if (it is ContextThemeWrapper) it.baseContext else it }
+        (context as? MapsActivity)?.let {
             it.openUrl(url, widget.rootView)
         } ?: {
             super.onClick(widget)

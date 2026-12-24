@@ -37,6 +37,7 @@
 
     <application
         android:name=".EvMapApplication"
+        android:appCategory="maps"
         android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/backup_rules_api31"

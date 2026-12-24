@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="donations_info" formatted="false">EVMap\'i faydalı buluyor musunuz? Geliştiriciye bağış göndererek geliştirilmesini destekleyin.</string>
+    <string name="donate_paypal">PayPal ile bağış yap</string>
+    <string name="data_sources_hint">Uygulamadaki harita verileri OpenStreetMap tarafından sağlanır.</string>
+</resources>

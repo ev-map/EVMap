@@ -152,6 +152,7 @@ class MapFragment : Fragment(), OnMapReadyCallback, MenuProvider {
     private var connectionErrorSnackbar: Snackbar? = null
     private var mapTopPadding: Int = 0
     private var mapBottomPadding: Int = 0
+    private var mapSidePadding: Int = 0
     private var popupMenu: PopupMenu? = null
     private var insetBottom: Int = 0
     private lateinit var favToggle: MenuItem
@@ -261,6 +262,7 @@ class MapFragment : Fragment(), OnMapReadyCallback, MenuProvider {
             // set map padding so that compass is not obstructed by toolbar
             mapTopPadding = systemWindowInsetTop + (48 * density).toInt() + (16 * density).toInt()
             mapBottomPadding = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            mapSidePadding = (16 * density).toInt()
             // if we actually use map.setPadding here, MapLibre will re-trigger onApplyWindowInsets
             // and cause an infinite loop. So we rely on onMapReady being called later than
             // onApplyWindowInsets.
@@ -878,13 +880,13 @@ class MapFragment : Fragment(), OnMapReadyCallback, MenuProvider {
             BottomSheetCallback() {
             override fun onSlide(bottomSheet: View, slideOffset: Float) {
                 if (bottomSheetBehavior.state == STATE_HIDDEN) {
-                    map?.setPadding(0, mapTopPadding, 0, mapBottomPadding)
+                    map?.setPadding(mapSidePadding, mapTopPadding, mapSidePadding, mapBottomPadding)
                 } else {
                     val height = binding.root.height - bottomSheet.top
                     map?.setPadding(
-                        0,
+                        mapSidePadding,
                         mapTopPadding,
-                        0,
+                        mapSidePadding,
                         mapBottomPadding + min(bottomSheetBehavior.peekHeight, height)
                     )
                 }
@@ -1386,7 +1388,7 @@ class MapFragment : Fragment(), OnMapReadyCallback, MenuProvider {
         map.setTrafficEnabled(vm.mapTrafficEnabled.value ?: false)
 
         // set padding so that compass is not obstructed by toolbar
-        map.setPadding(0, mapTopPadding, 0, mapBottomPadding)
+        map.setPadding(mapSidePadding, mapTopPadding, mapSidePadding, mapBottomPadding)
 
         val mode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         map.setMapStyle(

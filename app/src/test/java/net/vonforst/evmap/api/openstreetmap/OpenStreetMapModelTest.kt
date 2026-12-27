@@ -9,6 +9,7 @@ import org.junit.Test
 import java.time.Instant
 import java.time.Month
 import java.time.ZoneOffset
+import java.time.ZonedDateTime
 
 const val JSON_SINGLE = "{\n" +
 "  \"id\": 9084665785,\n" +
@@ -91,6 +92,43 @@ class OpenStreetMapModelTest {
         assertEquals(22.0, type2.power)
         assertEquals(2, chademo.count)
         assertEquals(60.0, chademo.power)
+    }
+
+    @Test
+    fun convertAddress() {
+        fun address(vararg tags: Pair<String, String>) = OSMChargingStation(
+            1, 0.0, 0.0, ZonedDateTime.now(), 1, "user", mapOf(*tags)
+        ).convert(Instant.now()).address
+
+        assertEquals(
+            "Bahnhofstrasse 1, 8001 Zürich",
+            address(
+                "addr:street" to "Bahnhofstrasse",
+                "addr:housenumber" to "1",
+                "addr:postcode" to "8001",
+                "addr:city" to "Zürich"
+            ).toString()
+        )
+
+        // Tags can be missing in any combination
+        assertEquals(
+            "Bahnhofstrasse, Zürich",
+            address("addr:street" to "Bahnhofstrasse", "addr:city" to "Zürich").toString()
+        )
+        assertEquals("Bahnhofstrasse", address("addr:street" to "Bahnhofstrasse").toString())
+        assertEquals(
+            "Bahnhof, Zürich",
+            address("addr:housename" to "Bahnhof", "addr:city" to "Zürich").toString()
+        )
+        assertEquals(
+            "8001 Zürich",
+            address("addr:postcode" to "8001", "addr:city" to "Zürich").toString()
+        )
+        assertNull(address("addr:city" to "Zürich")!!.street)
+
+        // Nothing to display -> no address
+        assertNull(address("addr:country" to "CH"))
+        assertNull(address())
     }
 
     @Test

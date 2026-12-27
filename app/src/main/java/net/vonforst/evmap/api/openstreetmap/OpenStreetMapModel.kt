@@ -131,10 +131,13 @@ data class OSMChargingStation(
         val city = tags["addr:city"]
         val country = tags["addr:country"]
         val postcode = tags["addr:postcode"]
-        val street = tags["addr:street"]
-        val housenumber = tags["addr:housenumber"] ?: tags["addr:housename"]
-        return if (listOf(city, country, postcode, street, housenumber).any { it != null }) {
-            Address(city, country, postcode, "$street $housenumber")
+        val street = listOfNotNull(
+            tags["addr:street"],
+            tags["addr:housenumber"] ?: tags["addr:housename"]
+        ).joinToString(" ").ifEmpty { null }
+        // The country is not part of the displayed address, so it is not enough on its own
+        return if (listOf(city, postcode, street).any { it != null }) {
+            Address(city, country, postcode, street)
         } else {
             null
         }

@@ -32,6 +32,18 @@ jobs:
 
       - name: Build app
         run: ./gradlew assemble${{ matrix.buildvariant }}Debug
+
+      # Robolectric downloads its android-all JARs itself, so setup-gradle doesn't cache them
+      # Which JAR it needs depends only on the Robolectric version and targetSdk
+      - name: Get Robolectric cache key
+        id: robolectric
+        run: echo "key=$(grep -hE '^robolectric = "|targetSdk = ' gradle/libs.versions.toml app/build.gradle.kts | sha256sum | cut -d ' ' -f 1)" >> $GITHUB_OUTPUT
+      - name: Cache Robolectric JARs
+        uses: actions/cache@v5
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ steps.robolectric.outputs.key }}
+
       - name: Run unit tests
         run: ./gradlew test${{ matrix.buildvariant }}DebugUnitTest
       - name: Run Android Lint

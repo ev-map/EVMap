@@ -40,7 +40,11 @@ jobs:
             "lib/arm64-v8a/libc++_shared.so",
             "lib/armeabi-v7a/libc++_shared.so",
             "lib/x86/libc++_shared.so",
-            "lib/x86_64/libc++_shared.so"
+            "lib/x86_64/libc++_shared.so",
+            "lib/arm64-v8a/libandroidx.graphics.path.so",
+            "lib/armeabi-v7a/libandroidx.graphics.path.so",
+            "lib/x86/libandroidx.graphics.path.so",
+            "lib/x86_64/libandroidx.graphics.path.so"
           ]' '
             to_entries
             | map(select(.value.fortify_source == "no" and (.key as $lib | $exceptions | index($lib) | not)))

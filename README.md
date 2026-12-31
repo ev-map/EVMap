@@ -4,7 +4,15 @@ EVMap [![Build Status](https://github.com/ev-map/EVMap/actions/workflows/tests.y
 <a href="https://ev-map.app" target="_blank">
 <img src="https://raw.githubusercontent.com/ev-map/EVMap/master/_img/feature_graphic.svg" width=700 alt="Logo"/></a>
 
-Android app to find electric vehicle charging stations.
+App to find electric vehicle charging stations.
+
+> [!WARNING]
+> **This branch is a work in progress.** It contains a from-scratch rewrite of EVMap using
+> [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html) and
+> [Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/), targeting Android, Web and
+> eventually iOS. Existing features are being ported gradually, so most of what is described below is
+> not available here yet. The current Android app lives on the
+> [`master` branch](https://github.com/ev-map/EVMap/tree/master).
 
 <a href="https://play.google.com/store/apps/details?id=net.vonforst.evmap" target="_blank">
 <img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" alt="Get it on Google Play" height="100"/></a>
@@ -22,7 +30,7 @@ Features
 - Favorites list, also with availability information
 - Android Auto & Android Automotive OS integration
 - No ads, fully open source
-- Compatible with Android 5.0 and above
+- Compatible with Android 7.0 and above
 - Can use Google Maps or OpenStreetMap as map backends - the version available on F-Droid only uses
   OSM.
 
@@ -37,7 +45,43 @@ Development setup
 The App is developed using Android Studio and should pretty much work out-of-the-box when you clone
 the Git repository and open the project with Android Studio.
 
-The only exception is that you need to obtain some API keys for the different data sources that
+### Project structure
+
+- [`shared`](shared/src) contains the code shared between all platforms, including the UI.
+    - [`commonMain`](shared/src/commonMain/kotlin) is for code that's common to all targets.
+    - The other source sets (`androidMain`, `iosMain`, `jsMain`, `wasmJsMain`) are for code that is
+      only compiled for the respective platform.
+- [`androidApp`](androidApp) is the entry point for the Android app.
+- [`webApp`](webApp) is the entry point for the web app, using
+  [Kotlin/Wasm](https://kotl.in/wasm/) with a JavaScript variant for older browsers.
+- [`iosApp`](iosApp/iosApp) is the entry point for the iOS app, and the place for any SwiftUI code.
+  Building it requires macOS and Xcode.
+
+### Running the apps
+
+Use the run configurations in Android Studio, or these commands:
+
+- Android: `./gradlew :androidApp:assembleDebug` (only builds the APK)
+- Web (Wasm, faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
+- Web (JS, slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
+- iOS: open the [`iosApp`](iosApp) directory in Xcode and run it from there
+
+### Running tests
+
+Use the run button in the editor gutter, or these commands:
+
+- Android: `./gradlew :shared:testAndroidHostTest`
+- Web (Wasm): `./gradlew :shared:wasmJsTest`
+- Web (JS): `./gradlew :shared:jsTest`
+- iOS: `./gradlew :shared:iosSimulatorArm64Test`
+
+### API keys and build flavors
+
+> [!NOTE]
+> This section describes the existing Android app on the `master` branch. API keys and build flavors
+> have not been ported to the rewrite yet.
+
+You need to obtain some API keys for the different data sources that
 EVMap uses and put them into the app in the form of a resource file called `apikeys.xml` under
 `app/src/main/res/values`. You can find more information on which API keys are necessary for which
 features and how they can be obtained in our [documentation page](doc/api_keys.md).

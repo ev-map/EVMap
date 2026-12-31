@@ -8,12 +8,9 @@ name: Tests
 
 jobs:
 
-  test:
-    name: Build and Test (${{ matrix.buildvariant }})
+  android:
+    name: Build and Test (Android)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        buildvariant: [ FossNormal, FossAutomotive, GoogleNormal, GoogleAutomotive ]
     steps:
       - name: Check out code
         uses: actions/checkout@v6
@@ -27,78 +24,53 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Copy apikeys.xml
-        run: cp _ci/apikeys-ci.xml app/src/main/res/values/apikeys.xml
-
       - name: Build app
-        run: ./gradlew assemble${{ matrix.buildvariant }}Debug
-
-      # Robolectric downloads its android-all JARs itself, so setup-gradle doesn't cache them
-      # Which JAR it needs depends only on the Robolectric version and targetSdk
-      - name: Get Robolectric cache key
-        id: robolectric
-        run: echo "key=$(grep -hE '^robolectric = "|targetSdk = ' gradle/libs.versions.toml app/build.gradle.kts | sha256sum | cut -d ' ' -f 1)" >> $GITHUB_OUTPUT
-      - name: Cache Robolectric JARs
-        uses: actions/cache@v5
-        with:
-          path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ steps.robolectric.outputs.key }}
-
+        run: ./gradlew :androidApp:assembleDebug
       - name: Run unit tests
-        run: ./gradlew test${{ matrix.buildvariant }}DebugUnitTest
+        run: ./gradlew :shared:testAndroidHostTest
       - name: Run Android Lint
-        run: ./gradlew lint${{ matrix.buildvariant }}Debug
-      - name: Check licenses
-        run: ./gradlew exportLibraryDefinitions
+        run: ./gradlew :androidApp:lintDebug
 
-  apk_check:
-    name: Release APK checks (${{ matrix.buildvariant }})
+  web:
+    name: Build and Test (Web)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        buildvariant: [ FossNormal, FossAutomotive, GoogleNormal, GoogleAutomotive ]
-
     steps:
-      - name: Install checksec
-        run: sudo apt install -y checksec
-
       - name: Check out code
         uses: actions/checkout@v6
 
       - name: Set up Java environment
         uses: actions/setup-java@v5
         with:
-          java-version: 17
+          java-version: 21
           distribution: 'zulu'
-          cache: 'gradle'
 
-      - name: Copy apikeys.xml
-        run: cp _ci/apikeys-ci.xml app/src/main/res/values/apikeys.xml
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build app (Wasm with JS fallback)
+        run: ./gradlew :webApp:composeCompatibilityBrowserDistribution
+      - name: Run Wasm tests
+        run: ./gradlew :shared:wasmJsTest
+      - name: Run JS tests
+        run: ./gradlew :shared:jsTest
+
+  ios:
+    name: Build and Test (iOS)
+    runs-on: macos-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Set up Java environment
+        uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: 'zulu'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Build app
-        run: ./gradlew assemble${{ matrix.buildvariant }}Release
-
-      - name: Unpack native libraries from APK
-        run: |
-          VARIANT_FILENAME=$(echo ${{ matrix.buildvariant }} | sed -E 's/([a-z])([A-Z])/\1-\2/g' | tr 'A-Z' 'a-z')
-          VARIANT_FOLDER=$(echo ${{ matrix.buildvariant }} | sed -E 's/^([A-Z])/\L\1/')
-          APK_FILE="app/build/outputs/apk/$VARIANT_FOLDER/release/app-$VARIANT_FILENAME-release-unsigned.apk"
-          unzip $APK_FILE "lib/*"
-
-      - name: Run checksec on native libraries
-        run: |
-          checksec --output=json --dir=lib > checksec_output.json
-          jq --argjson exceptions '[
-            "lib/arm64-v8a/libc++_shared.so",
-            "lib/armeabi-v7a/libc++_shared.so",
-            "lib/x86/libc++_shared.so",
-            "lib/x86_64/libc++_shared.so"
-          ]' '
-            to_entries
-            | map(select(.value.fortify_source == "no" and (.key as $lib | $exceptions | index($lib) | not)))
-            | if length > 0 then
-                error("The following libraries do not have fortify enabled (and are not in the exception list): " + (map(.key) | join(", ")))
-              else
-                "All libraries have fortify enabled or are in the exception list."
-            end
-          ' checksec_output.json
+        run: xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build
+      - name: Run tests
+        run: ./gradlew :shared:iosSimulatorArm64Test
